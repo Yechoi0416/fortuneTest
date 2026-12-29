@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>중계 서버 시험</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#faf9f5;color:#2b2a27;font:16px/1.6 system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}main{max-width:460px;margin:auto;padding:32px 20px}h1{font-size:22px;margin:0 0 4px}p{margin:0 0 16px;color:#5e5c55}.box{background:#fff;border:1px solid #dedcd4;border-radius:14px;padding:16px;margin:0 0 16px}label{display:block;padding:9px 0}input{accent-color:#2f6b4f;margin-right:8px}button{width:100%;min-height:50px;border:0;border-radius:12px;background:#2f6b4f;color:#fff;font:600 17px inherit;font-family:inherit;font-size:17px}button:disabled{opacity:.55}.k{font-weight:700;font-size:20px;color:#a8321f}.tip{margin-top:10px;padding-top:10px;border-top:1px solid #ecebe6}.s{font-size:13px;color:#77746b;margin-top:10px}#out:empty{display:none}</style></head>
+<body><main><h1>중계 서버 시험</h1><p>Claude와 잘 이어졌는지 확인하는 페이지예요.</p>
+<div class="box" id="st" role="status">연결 상태를 확인하고 있어요.</div>
+<div class="box"><b>예시 사주</b>
+<label><input type="radio" name="p" value="乙亥,辛巳,戊戌," checked>1995년 5월 7일, 시각 모름</label>
+<label><input type="radio" name="p" value="己卯,丙子,戊午,戊午">2000년 1월 1일, 낮 12시</label></div>
+<button id="go">오늘의 운세 받아 보기</button><div style="height:16px"></div><div class="box" id="out" aria-live="polite"></div></main>
+<script>
+var $=function(i){return document.getElementById(i)};
+fetch('/api/fortune').then(function(r){return r.json()}).then(function(j){$('st').textContent=j.key?'✅ 서버 작동 중 · API 키 등록됨 · '+j.model:'⚠️ 서버는 작동하지만 API 키가 아직 없어요. 키를 넣고 Redeploy 해 주세요.'}).catch(function(){$('st').textContent='❌ 서버를 찾지 못했어요. api 폴더 안에 fortune.js가 있는지 확인해 주세요.'});
+$('go').onclick=function(){var b=this,o=$('out'),p=document.querySelector('[name=p]:checked').value.split(',').map(function(x){return x||null}),t=Date.now();b.disabled=true;b.textContent='운세를 굽고 있어요…';o.textContent='';
+fetch('/api/fortune',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pillars:p})}).then(function(r){return r.json()}).then(function(j){
+function add(c,x){var d=document.createElement('div');d.className=c;d.textContent=x;o.appendChild(d)}
+if(!j.ok)return add('','❌ '+j.message);add('k',j.keyword);add('',j.message);add('tip','🍀 '+j.tip);add('s',j.date+' · '+((Date.now()-t)/1000).toFixed(1)+'초 · 입력 '+j.usage.input+' / 출력 '+j.usage.output+' 토큰')}).catch(function(){o.textContent='❌ 서버에 닿지 못했어요. 잠시 뒤 다시 해 주세요.'}).then(function(){b.disabled=false;b.textContent='다시 받아 보기'})};
+</script></body></html>
